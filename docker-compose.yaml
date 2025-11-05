@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  # 🟢 MongoDB Service
+  mongo:
+    image: mongo:6
+    container_name: learnato_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 🟦 Backend (Server)
+  server:
+    build: ./server
+    container_name: learnato_server
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./server/.env
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/learnato_forum
+      - PORT=8080
+      - CLIENT_ORIGIN=http://localhost:5173
+      - ENABLE_SOCKET=true
+
+volumes:
+  mongo_data:

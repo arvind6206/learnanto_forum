@@ -1,0 +1,35 @@
+# ---------- Stage 1: Build the React app ----------
+FROM node:20-alpine AS build
+
+# Set working directory inside container
+WORKDIR /app
+
+# Copy package.json and package-lock.json (if available)
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the rest of the frontend source code
+COPY . .
+
+# Build the production-ready app
+RUN npm run build
+
+# ---------- Stage 2: Serve the built files ----------
+FROM node:20-alpine
+
+# Install a simple static server
+RUN npm install -g serve
+
+# Set working directory for production
+WORKDIR /app
+
+# Copy build output from previous stage
+COPY --from=build /app/dist ./dist
+
+# Expose port 5173 (development) or 3000 (for serve)
+EXPOSE 5173
+
+# Command to serve the built React app
+CMD ["serve", "-s", "dist", "-l", "5173"]
